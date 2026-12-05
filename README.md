@@ -1,1 +1,81 @@
 # Lunch Brief
+
+금융 뉴스를 아직 챙겨 보지 않는 사람을 위한 **개인용** 하루 금융 브리프 웹앱입니다.
+"오늘의 브리프 가져오기" 버튼을 누르면 네이버 뉴스에서 최근 기사를 모아, LLM 이 최대 5개의
+이야기 카드(2~3줄 요약 + 용어 설명 + 왜 중요한가 + 원문 링크)로 정리해 줍니다.
+
+기사 **전문은 사용하지 않습니다.** 제목과 짧은 요약(description)만 LLM 에 전달하고, 화면에도 표시하지 않습니다.
+
+## 준비물
+
+- Python 3.10 이상
+- 네이버 클라우드 플랫폼(NAVER API HUB) Application 인증 정보 (Client ID / Client Secret)
+- LLM API 키 (Gemini 무료 티어 권장 / DeepSeek 유료 / Ollama 로컬)
+
+## 1. 설치
+
+```powershell
+cd c:\Users\sk408\Documents\mas1004-final
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+> PowerShell 에서 Activate 가 막히면: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` 후 다시 실행
+
+## 2. `.env` 설정
+
+```powershell
+copy .env.example .env
+```
+
+`.env` 를 열고 5개 값을 채웁니다. (`.env` 는 `.gitignore` 에 있어 커밋되지 않습니다)
+
+| 변수 | 넣을 값 |
+|---|---|
+| `NAVER_API_KEY_ID` | NAVER API HUB Application 의 **Client ID** (`X-NCP-APIGW-API-KEY-ID`) |
+| `NAVER_API_KEY` | NAVER API HUB Application 의 **Client Secret** (`X-NCP-APIGW-API-KEY`) |
+| `LLM_API_KEY` | LLM API 키 (Gemini: aistudio.google.com/apikey 에서 무료 발급) |
+| `LLM_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` (Gemini) |
+| `LLM_MODEL` | `gemini-3.1-flash-lite` |
+
+> 뉴스는 네이버 클라우드 플랫폼 **NAVER API HUB** 의 `뉴스 (NAVER 검색)` API 를 사용합니다.
+> 호출 주소: `https://naverapihub.apigw.ntruss.com/search/v1/news` (`.json` 확장자 없음)
+
+> LLM 은 **OpenAI 호환 `/chat/completions`** 규격이면 제공자를 바꿀 수 있습니다. `.env` 만 수정하면 됩니다.
+>
+> | 제공자 | `LLM_BASE_URL` | `LLM_MODEL` | 비용 |
+> |---|---|---|---|
+> | Gemini (권장) | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-3.1-flash-lite` | 무료 티어 |
+> | DeepSeek | `https://api.deepseek.com` | `deepseek-flash` | 유료(1회 약 4~8원) |
+> | Ollama (로컬) | `http://localhost:11434/v1` | `gpt-oss:20b` | 무료(모델 다운로드 필요) |
+>
+> `thinking` 파라미터는 DeepSeek 전용이라 DeepSeek 일 때만 전송합니다.
+
+값이 비어 있으면 앱은 죽지 않고, 무엇을 채워야 하는지 화면에 안내합니다.
+
+## 3. 실행
+
+```powershell
+streamlit run app.py
+```
+
+브라우저에서 `http://localhost:8501` 이 열립니다. **"오늘의 브리프 가져오기"** 버튼을 누르세요.
+
+## 동작 방식
+
+1. 검색어 `금융`, `인터넷은행`, `핀테크`, `금리` 로 네이버 뉴스 검색 (최신순)
+2. 발행 시각이 **어제 09:00 ~ 오늘 11:00 (한국 시간)** 인 기사만 남김
+3. 제목 + 짧은 요약만 LLM 에 전달 → 같은 사건 묶기, 최대 5개 선정, 주가 속보 제외
+4. 카드로 표시 + 원문 링크 (좋은 이야기가 5개보다 적으면 있는 만큼만)
+
+## 파일 구조
+
+| 파일 | 역할 |
+|---|---|
+| `app.py` | Streamlit 한 페이지 화면 (버튼, 카드) |
+| `naver_news.py` | 네이버 뉴스 검색 + 시간 필터 |
+| `prompts.py` | **기사 선정 규칙 프롬프트** (여기만 고치면 됨) |
+| `llm.py` | LLM 호출(OpenAI 호환) 및 JSON 파싱 |
+| `.env.example` | 환경 변수 템플릿 (값 비어 있음) |
+| `requirements.txt` | 필요한 패키지 |

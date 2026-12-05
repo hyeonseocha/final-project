@@ -1,0 +1,183 @@
+"""OpenAI 호환 chat/completions 호출 모듈 (기본: DeepSeek, 대안: Gemini/Ollama).
+
+공식 문서(api-docs.deepseek.com) 기준:
+  - 엔드포인트: POST {LLM_BASE_URL}/chat/completions
+  - 현재 모델명: deepseek-flash / deepseek-v4-pro
+  - thinking 모드는 기본이 켜짐 → 이 앱은 끄고 쓴다({"thinking": {"type": "disabled"}})
+    (thinking 을 끄면 temperature 가 실제로 반영된다.)
+  - JSON 출력: response_format={"type": "json_object"}
+
+LLM_BASE_URL 만 바꾸면 다른 OpenAI 호환 제공자도 쓸 수 있다.
+  - Gemini: https://generativelanguage.googleapis.com/v1beta/openai  (모델 예: gemini-flash-latest)
+  - Ollama: http://localhost:11434/v1                                (모델 예: gpt-oss:20b)
+  단, "thinking" 은 DeepSeek 전용 파라미터라 DeepSeek 일 때만 보낸다.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from typing import Any
+
+import requests
+from dotenv import load_dotenv
+
+from prompts import build_prompt
+
+load_dotenv()
+
+REQUEST_TIMEOUT = 90   # 초 (요약 생성은 조금 걸릴 수 있다)
+MAX_TOKENS = 2000
+TEMPERATURE = 0.3
+MAX_ARTICLES = 60      # 프롬프트가 너무 커지지 않도록 최근 기사만 보낸다
+MAX_LINKS = 3          # 카드 하나에 붙일 원문 링크 최대 개수 (프롬프트 지시를 못 지킬 때 대비)
+
+
+class LLMError(Exception):
+    """LLM 호출/응답 처리 문제를 사용자에게 그대로 보여주기 위한 오류."""
+
+
+def _settings() -> tuple[str, str, str]:
+    """(.env 에서만) LLM_API_KEY, LLM_BASE_URL, LLM_MODEL 을 읽는다."""
+    api_key = (os.getenv("LLM_API_KEY") or "").strip()
+    base_url = (os.getenv("LLM_BASE_URL") or "").strip()
+    model = (os.getenv("LLM_MODEL") or "").strip()
+
+    missing = [
+        name
+        for name, value in (
+            ("LLM_API_KEY", api_key),
+            ("LLM_BASE_URL", base_url),
+            ("LLM_MODEL", model),
+        )
+        if not value
+    ]
+    if missing:
+        raise LLMError(
+            "LLM 설정이 비어 있습니다: "
+            + ", ".join(missing)
+            + ". .env 파일에 값을 채운 뒤 다시 시도해 주세요. "
+            "(예: DeepSeek 는 LLM_BASE_URL=https://api.deepseek.com, LLM_MODEL=deepseek-flash / "
+            "Gemini 는 LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai, "
+            "LLM_MODEL=gemini-3.1-flash-lite)"
+        )
+    return api_key, base_url.rstrip("/"), model
+
+
+def _request_json(prompt: str) -> dict[str, Any]:
+    """프롬프트를 보내고 JSON(dict) 응답을 받는다."""
+    api_key, base_url, model = _settings()
+    url = f"{base_url}/chat/completions"
+    body: dict[str, Any] = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": TEMPERATURE,
+        "max_tokens": MAX_TOKENS,
+        "response_format": {"type": "json_object"},
+    }
+    # "thinking" 은 DeepSeek 전용 파라미터다. 모르는 필드를 받으면 400 을 돌려주는
+    # 제공자(Gemini, Ollama 등)가 있으므로 DeepSeek 일 때만 붙인다.
+    if "deepseek" in base_url:
+        body["thinking"] = {"type": "disabled"}
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+
+    try:
+        response = requests.post(
+            url, headers=headers, json=body, timeout=REQUEST_TIMEOUT
+        )
+    except requests.RequestException as exc:
+        raise LLMError(
+            "LLM 서버에 연결하지 못했습니다. 인터넷 연결이나 LLM_BASE_URL 을 확인해 주세요. "
+            f"({exc.__class__.__name__})"
+        ) from exc
+
+    if response.status_code == 401:
+        raise LLMError("LLM API 키가 올바르지 않습니다(401). .env 의 LLM_API_KEY 를 확인해 주세요.")
+    if response.status_code == 402:
+        raise LLMError("LLM 계정 잔액이 부족합니다(402). 충전 후 다시 시도해 주세요.")
+    if response.status_code == 429:
+        raise LLMError("LLM 호출 한도를 넘었습니다(429). 잠시 뒤에 다시 시도해 주세요.")
+    if response.status_code != 200:
+        detail = response.text[:200].replace("\n", " ")
+        raise LLMError(
+            f"LLM 호출이 실패했습니다({response.status_code}). 잠시 뒤에 다시 시도해 주세요. ({detail})"
+        )
+
+    try:
+        data = response.json()
+        content = data["choices"][0]["message"]["content"]
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        raise LLMError("LLM 응답 형식이 예상과 다릅니다. 잠시 뒤에 다시 시도해 주세요.") from exc
+
+    return _loads_json(content)
+
+
+def _loads_json(content: str) -> dict[str, Any]:
+    """모델이 ```json ... ``` 로 감싸 보내는 경우까지 감안해 JSON 을 읽는다."""
+    text = (content or "").strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```[a-zA-Z]*\s*", "", text)
+        text = re.sub(r"```\s*$", "", text).strip()
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise LLMError("LLM 응답을 JSON 으로 읽지 못했습니다. 잠시 뒤에 다시 시도해 주세요.") from exc
+    if not isinstance(parsed, dict):
+        raise LLMError("LLM 응답이 JSON 객체가 아닙니다. 잠시 뒤에 다시 시도해 주세요.")
+    return parsed
+
+
+def pick_stories(articles: list[dict]) -> list[dict]:
+    """기사 목록(제목+요약)을 LLM 에 보내 '오늘의 이야기' 카드 최대 5개를 받는다."""
+    if not articles:
+        return []
+
+    _settings()  # 키가 없으면 여기서 바로 안내 오류가 난다.
+
+    # 기사 전문은 보내지 않는다: build_prompt 가 제목/description 만 넣는다.
+    response = _request_json(build_prompt(articles[:MAX_ARTICLES]))
+
+    stories = response.get("stories")
+    if not isinstance(stories, list):
+        raise LLMError("LLM 응답에 'stories' 목록이 없습니다. 프롬프트를 확인해 주세요.")
+
+    by_id = {article["id"]: article for article in articles}
+    result: list[dict] = []
+
+    for story in stories[:5]:
+        if not isinstance(story, dict):
+            continue
+        title = str(story.get("title") or "").strip()
+        if not title:
+            continue
+
+        links: list[dict[str, str]] = []
+        seen_ids: set[int] = set()
+        for raw_id in story.get("article_ids") or []:
+            if len(links) >= MAX_LINKS:
+                break
+            try:
+                article_id = int(raw_id)
+            except (TypeError, ValueError):
+                continue
+            article = by_id.get(article_id)
+            if article is None or article_id in seen_ids:
+                continue
+            seen_ids.add(article_id)
+            links.append({"title": article["title"], "url": article["url"]})
+
+        result.append(
+            {
+                "title": title,
+                "summary": str(story.get("summary") or "").strip(),
+                "term": str(story.get("term") or "").strip(),
+                "why": str(story.get("why") or "").strip(),
+                "links": links,
+            }
+        )
+
+    return result
