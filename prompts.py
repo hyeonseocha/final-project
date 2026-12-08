@@ -14,6 +14,10 @@ ARTICLE_PLACEHOLDER = "{articles_json}"
 # 지난번에 다룬 이야기 목록이 들어갈 자리 (기록이 없으면 빈 문자열로 치환된다)
 SEEN_PLACEHOLDER = "{seen_block}"
 
+# 사용자가 👎('별로') / 👍('도움됨')로 표시한 이야기 목록이 들어갈 자리
+DISLIKED_PLACEHOLDER = "{disliked_block}"
+LIKED_PLACEHOLDER = "{liked_block}"
+
 PROMPT_TEMPLATE = """당신은 금융 뉴스를 아직 잘 챙겨 보지 않는 대학생에게
 '오늘의 금융 브리프'를 만들어 주는 편집자입니다.
 
@@ -39,6 +43,13 @@ PROMPT_TEMPLATE = """당신은 금융 뉴스를 아직 잘 챙겨 보지 않는 
    다시 고르지 마세요. 새 사건이 없으면 5개보다 적어도 됩니다.
 {seen_block}
 
+6. 아래는 사용자가 '별로'라고 표시한 이야기입니다. 같은 회사·같은 주제는 다시 고르지 마세요.
+{disliked_block}
+
+7. 아래는 사용자가 '도움됨'이라고 표시한 이야기입니다. 같은 주제의 새 사건이 기사 목록에 있으면
+   조금 더 우선해서 고르세요. (5번 규칙과 겹치면 7번을 따르세요 — 사용자가 원하는 주제입니다.)
+{liked_block}
+
 [출력 형식]
 설명 문장이나 인사말, 코드블록 표시(```) 없이 아래 형태의 JSON 하나만 출력하세요.
 {
@@ -62,10 +73,27 @@ PROMPT_TEMPLATE = """당신은 금융 뉴스를 아직 잘 챙겨 보지 않는 
 """
 
 
-def build_prompt(articles: list[dict], seen_titles: list[str] | None = None) -> str:
+def _block(titles: list[str] | None, limit: int = 40) -> str:
+    """제목 목록을 프롬프트에 넣을 '- 항목' 목록으로 만든다. 없으면 빈 문자열."""
+    if not titles:
+        return ""
+    recent = [str(title).strip() for title in titles[:limit] if str(title).strip()]
+    if not recent:
+        return ""
+    return "\n" + "\n".join(f"   - {title}" for title in recent)
+
+
+def build_prompt(
+    articles: list[dict],
+    seen_titles: list[str] | None = None,
+    disliked: list[str] | None = None,
+    liked: list[str] | None = None,
+) -> str:
     """기사 목록(제목+요약만)을 프롬프트에 채워 넣는다.
 
-    seen_titles 를 주면 '지난번에 다룬 이야기' 목록을 함께 넣어 중복 선정을 막는다.
+    - seen_titles: 지난번에 다룬 이야기 → 같은 사건을 다시 고르지 않게 한다.
+    - disliked   : 사용자가 👎 한 이야기 → 같은 주제를 피한다.
+    - liked      : 사용자가 👍 한 이야기 → 같은 주제를 우선 고려한다.
     """
     payload = [
         {
@@ -77,13 +105,9 @@ def build_prompt(articles: list[dict], seen_titles: list[str] | None = None) -> 
     ]
     articles_json = json.dumps(payload, ensure_ascii=False, indent=1)
 
-    seen_block = ""
-    if seen_titles:
-        recent = [str(title).strip() for title in seen_titles[:40] if str(title).strip()]
-        if recent:
-            seen_block = "\n" + "\n".join(f"   - {title}" for title in recent)
-
     # 순서가 중요하다: 빈 자리를 먼저 채우고, 기사 목록은 맨 마지막에 넣는다.
     # (기사 제목에 우연히 자리표시자와 같은 글자가 있어도 치환되지 않도록)
-    prompt = PROMPT_TEMPLATE.replace(SEEN_PLACEHOLDER, seen_block)
+    prompt = PROMPT_TEMPLATE.replace(SEEN_PLACEHOLDER, _block(seen_titles))
+    prompt = prompt.replace(DISLIKED_PLACEHOLDER, _block(disliked))
+    prompt = prompt.replace(LIKED_PLACEHOLDER, _block(liked))
     return prompt.replace(ARTICLE_PLACEHOLDER, articles_json)

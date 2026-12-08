@@ -196,11 +196,15 @@ def _loads_json(content: str) -> dict[str, Any]:
 
 
 def pick_stories(
-    articles: list[dict], seen_titles: list[str] | None = None
+    articles: list[dict],
+    seen_titles: list[str] | None = None,
+    disliked: list[str] | None = None,
+    liked: list[str] | None = None,
 ) -> list[dict]:
     """기사 목록(제목+요약)을 LLM 에 보내 '오늘의 이야기' 카드 최대 5개를 받는다.
 
     seen_titles 는 지난번 브리프에서 다룬 이야기 제목으로, 같은 사건이 다시 뽑히지 않게 한다.
+    disliked / liked 는 카드의 👎 / 👍 표시로, 피할 주제와 우선할 주제를 프롬프트에 넣는다.
     """
     if not articles:
         return []
@@ -209,7 +213,12 @@ def pick_stories(
 
     # 기사 전문은 보내지 않는다: build_prompt 가 제목/description 만 넣는다.
     response = _request_json(
-        build_prompt(articles[:MAX_ARTICLES], seen_titles=seen_titles)
+        build_prompt(
+            articles[:MAX_ARTICLES],
+            seen_titles=seen_titles,
+            disliked=disliked,
+            liked=liked,
+        )
     )
 
     stories = response.get("stories")

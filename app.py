@@ -16,7 +16,14 @@ from naver_news import (
     collect_articles,
     get_window,
 )
-from store import add_seen, clear_seen, load_seen
+from store import (
+    add_feedback,
+    add_seen,
+    clear_feedback,
+    clear_seen,
+    load_feedback,
+    load_seen,
+)
 
 load_dotenv()
 
@@ -98,6 +105,19 @@ with st.sidebar:
     elif avoid_seen:
         st.caption("아직 기록이 없습니다. 브리프를 만들면 자동으로 쌓입니다.")
 
+    # 카드의 👍/👎 는 다음 브리프의 주제 선정에 반영된다.
+    feedback = load_feedback()
+    liked_titles = feedback["like"]
+    disliked_titles = feedback["dislike"]
+    if disliked_titles or liked_titles:
+        st.caption(
+            f"👍 {len(liked_titles)}개 · 👎 {len(disliked_titles)}개 반영됨"
+            " (다음 브리프부터 주제 선정에 반영)"
+        )
+        if st.button("👍/👎 기록 지우기"):
+            clear_feedback()
+            st.rerun()
+
 # ---------------------------------------------------------------
 # 4) 버튼: 기사 모으기 -> LLM 정리
 # ---------------------------------------------------------------
@@ -124,7 +144,10 @@ if st.button(
         else:
             with st.spinner(f"기사 {len(articles)}건을 정리하는 중... (10~30초)"):
                 st.session_state.stories = pick_stories(
-                    articles, seen_titles=seen_titles
+                    articles,
+                    seen_titles=seen_titles,
+                    disliked=disliked_titles,
+                    liked=liked_titles,
                 )
             if not st.session_state.stories:
                 st.session_state.notice = (
@@ -176,6 +199,21 @@ if stories:
             else:
                 st.caption("원문 링크를 찾지 못했습니다.")
 
+            col_like, col_dislike = st.columns(2)
+            if col_like.button("👍 도움됨", key=f"like_{index}"):
+                add_feedback(story["title"], "like")
+                st.session_state.notice = (
+                    "👍 기록했습니다. 다음 브리프에서 비슷한 주제를 조금 더 우선해서 고릅니다."
+                )
+                st.rerun()
+            if col_dislike.button("👎 별로", key=f"dislike_{index}"):
+                add_feedback(story["title"], "dislike")
+                st.session_state.notice = (
+                    "👎 기록했습니다. 다음 브리프에서는 같은 주제를 피합니다."
+                )
+                st.rerun()
+
     st.caption(
+        "👍/👎 는 다음 브리프부터 반영됩니다. "
         "이 브리프는 기사 제목과 짧은 요약만으로 만들었습니다. 기사 전문은 사용하지 않습니다."
     )
