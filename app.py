@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 
 from llm import LLMError, pick_stories
 from naver_news import NewsAPIError, collect_articles, get_window
+from store import add_seen, clear_seen, load_seen
 
 load_dotenv()
 
@@ -64,7 +65,29 @@ if "notice" not in st.session_state:
     st.session_state.notice = ""
 
 # ---------------------------------------------------------------
-# 3) 버튼: 기사 모으기 -> LLM 정리
+# 3) 사이드바: 지난번 기록 (같은 이야기가 또 나오지 않게)
+# ---------------------------------------------------------------
+with st.sidebar:
+    st.subheader("설정")
+    avoid_seen = st.toggle(
+        "지난번과 겹치지 않게",
+        value=True,
+        help=(
+            "지난번 브리프에서 다룬 이야기는 다음 브리프에서 다시 고르지 않습니다. "
+            "끄면 이번 결과도 기록하지 않습니다."
+        ),
+    )
+    seen_titles = load_seen() if avoid_seen else []
+    if avoid_seen and seen_titles:
+        st.caption(f"기억 중인 지난 이야기 {len(seen_titles)}개")
+        if st.button("지난 기록 지우기"):
+            clear_seen()
+            st.rerun()
+    elif avoid_seen:
+        st.caption("아직 기록이 없습니다. 브리프를 만들면 자동으로 쌓입니다.")
+
+# ---------------------------------------------------------------
+# 4) 버튼: 기사 모으기 -> LLM 정리
 # ---------------------------------------------------------------
 if st.button("오늘의 브리프 가져오기", type="primary"):
     st.session_state.stories = []
@@ -83,11 +106,16 @@ if st.button("오늘의 브리프 가져오기", type="primary"):
             )
         else:
             with st.spinner(f"기사 {len(articles)}건을 정리하는 중... (10~30초)"):
-                st.session_state.stories = pick_stories(articles)
+                st.session_state.stories = pick_stories(
+                    articles, seen_titles=seen_titles
+                )
             if not st.session_state.stories:
                 st.session_state.notice = (
                     "조건에 맞는 좋은 이야기를 찾지 못했습니다. 잠시 뒤에 다시 시도해 주세요."
                 )
+            elif avoid_seen:
+                # 다음 브리프에서 같은 사건을 다시 고르지 않도록 제목을 기억해 둔다.
+                add_seen([story["title"] for story in st.session_state.stories])
 
     except (NewsAPIError, LLMError) as exc:
         st.session_state.notice = str(exc)
@@ -98,16 +126,17 @@ if st.button("오늘의 브리프 가져오기", type="primary"):
         )
 
 # ---------------------------------------------------------------
-# 4) 결과 카드
+# 5) 결과 카드
 # ---------------------------------------------------------------
 if st.session_state.notice:
     st.info(st.session_state.notice)
 
 stories = st.session_state.stories
 if stories:
-    st.caption(
-        f"기사 {st.session_state.collected_count}건 수집 → 이야기 {len(stories)}개 선정"
-    )
+    line = f"기사 {st.session_state.collected_count}건 수집 → 이야기 {len(stories)}개 선정"
+    if seen_titles:
+        line += f" · 지난번 이야기 {len(seen_titles)}개는 제외"
+    st.caption(line)
     for index, story in enumerate(stories, start=1):
         with st.container(border=True):
             st.subheader(f"{index}. {story['title']}")

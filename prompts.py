@@ -11,6 +11,9 @@ import json
 # 프롬프트 안에서 기사 목록이 들어갈 자리 (str.replace 로 치환하므로 JSON 예시의 중괄호와 충돌하지 않음)
 ARTICLE_PLACEHOLDER = "{articles_json}"
 
+# 지난번에 다룬 이야기 목록이 들어갈 자리 (기록이 없으면 빈 문자열로 치환된다)
+SEEN_PLACEHOLDER = "{seen_block}"
+
 PROMPT_TEMPLATE = """당신은 금융 뉴스를 아직 잘 챙겨 보지 않는 대학생에게
 '오늘의 금융 브리프'를 만들어 주는 편집자입니다.
 
@@ -32,6 +35,9 @@ PROMPT_TEMPLATE = """당신은 금융 뉴스를 아직 잘 챙겨 보지 않는 
    - 주가 등락 속보, 특정 종목 시세, 투자의견·목표주가
    - 광고·홍보, 인사·부고, 채용 공고, 단순 행사 안내
    - 기사 목록에 근거가 없는 추측이나 전망
+5. 아래는 지난번 브리프에서 이미 다룬 이야기입니다. 같은 사건·같은 회사를 다룬 이야기는
+   다시 고르지 마세요. 새 사건이 없으면 5개보다 적어도 됩니다.
+{seen_block}
 
 [출력 형식]
 설명 문장이나 인사말, 코드블록 표시(```) 없이 아래 형태의 JSON 하나만 출력하세요.
@@ -56,8 +62,11 @@ PROMPT_TEMPLATE = """당신은 금융 뉴스를 아직 잘 챙겨 보지 않는 
 """
 
 
-def build_prompt(articles: list[dict]) -> str:
-    """기사 목록(제목+요약만)을 프롬프트에 채워 넣는다."""
+def build_prompt(articles: list[dict], seen_titles: list[str] | None = None) -> str:
+    """기사 목록(제목+요약만)을 프롬프트에 채워 넣는다.
+
+    seen_titles 를 주면 '지난번에 다룬 이야기' 목록을 함께 넣어 중복 선정을 막는다.
+    """
     payload = [
         {
             "id": article["id"],
@@ -67,4 +76,14 @@ def build_prompt(articles: list[dict]) -> str:
         for article in articles
     ]
     articles_json = json.dumps(payload, ensure_ascii=False, indent=1)
-    return PROMPT_TEMPLATE.replace(ARTICLE_PLACEHOLDER, articles_json)
+
+    seen_block = ""
+    if seen_titles:
+        recent = [str(title).strip() for title in seen_titles[:40] if str(title).strip()]
+        if recent:
+            seen_block = "\n" + "\n".join(f"   - {title}" for title in recent)
+
+    # 순서가 중요하다: 빈 자리를 먼저 채우고, 기사 목록은 맨 마지막에 넣는다.
+    # (기사 제목에 우연히 자리표시자와 같은 글자가 있어도 치환되지 않도록)
+    prompt = PROMPT_TEMPLATE.replace(SEEN_PLACEHOLDER, seen_block)
+    return prompt.replace(ARTICLE_PLACEHOLDER, articles_json)

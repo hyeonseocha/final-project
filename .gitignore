@@ -11,5 +11,8 @@ venv/
 __pycache__/
 *.pyc
 
+# 앱이 만드는 사용 기록 (지난번 이야기 / 피드백 / 사용 로그) — 커밋하지 않음
+data/
+
 # Streamlit 로컬 비밀 설정
 .streamlit/secrets.toml

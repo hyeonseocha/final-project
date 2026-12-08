@@ -106,13 +106,22 @@ def _request_json(prompt: str) -> dict[str, Any]:
         if "deepseek" in base_url:
             body["thinking"] = {"type": "disabled"}
 
-        response = _post_with_retry(url, headers, body)
-        if response.status_code == 200:
-            return _read_content(response)
+        reason = "호출 실패"
+        # 200 인데 JSON 이 아닌 응답이 오는 경우가 드물게 있다 → 한 번만 다시 요청한다.
+        for _attempt in range(2):
+            response = _post_with_retry(url, headers, body)
+            reason = str(response.status_code)
+            if response.status_code != 200:
+                break
+            try:
+                return _read_content(response)
+            except LLMError:
+                reason = "형식오류"
+                continue
         # 401(키 오류) · 402(잔액 부족) 는 모델을 바꿔도 해결되지 않으므로 바로 알린다.
-        if response.status_code not in FALLBACK_STATUS:
+        if response.status_code != 200 and response.status_code not in FALLBACK_STATUS:
             _raise_for_status(response)
-        tried.append(f"{candidate}({response.status_code})")
+        tried.append(f"{candidate}({reason})")
 
     raise LLMError(
         "지금 사용할 수 있는 LLM 모델이 없습니다. 잠시 뒤에 다시 시도해 주세요. "
@@ -176,21 +185,32 @@ def _loads_json(content: str) -> dict[str, Any]:
     try:
         parsed = json.loads(text)
     except json.JSONDecodeError as exc:
-        raise LLMError("LLM 응답을 JSON 으로 읽지 못했습니다. 잠시 뒤에 다시 시도해 주세요.") from exc
+        preview = text[:80].replace("\n", " ") or "비어 있음"
+        raise LLMError(
+            "LLM 응답을 JSON 으로 읽지 못했습니다. 잠시 뒤에 다시 시도해 주세요. "
+            f"(응답 앞부분: {preview})"
+        ) from exc
     if not isinstance(parsed, dict):
         raise LLMError("LLM 응답이 JSON 객체가 아닙니다. 잠시 뒤에 다시 시도해 주세요.")
     return parsed
 
 
-def pick_stories(articles: list[dict]) -> list[dict]:
-    """기사 목록(제목+요약)을 LLM 에 보내 '오늘의 이야기' 카드 최대 5개를 받는다."""
+def pick_stories(
+    articles: list[dict], seen_titles: list[str] | None = None
+) -> list[dict]:
+    """기사 목록(제목+요약)을 LLM 에 보내 '오늘의 이야기' 카드 최대 5개를 받는다.
+
+    seen_titles 는 지난번 브리프에서 다룬 이야기 제목으로, 같은 사건이 다시 뽑히지 않게 한다.
+    """
     if not articles:
         return []
 
     _settings()  # 키가 없으면 여기서 바로 안내 오류가 난다.
 
     # 기사 전문은 보내지 않는다: build_prompt 가 제목/description 만 넣는다.
-    response = _request_json(build_prompt(articles[:MAX_ARTICLES]))
+    response = _request_json(
+        build_prompt(articles[:MAX_ARTICLES], seen_titles=seen_titles)
+    )
 
     stories = response.get("stories")
     if not isinstance(stories, list):
