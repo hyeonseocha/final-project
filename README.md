@@ -37,7 +37,8 @@ copy .env.example .env
 | `NAVER_API_KEY` | NAVER API HUB Application 의 **Client Secret** (`X-NCP-APIGW-API-KEY`) |
 | `LLM_API_KEY` | LLM API 키 (Gemini: aistudio.google.com/apikey 에서 무료 발급) |
 | `LLM_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` (Gemini) |
-| `LLM_MODEL` | `gemini-3.1-flash-lite` |
+| `LLM_MODEL` | `gemini-flash-lite-latest` |
+| `LLM_FALLBACK_MODELS` | (선택) 위 모델이 과부하/제공중단이면 차례로 시도할 모델. 예: `gemini-3.5-flash-lite,gemini-3.1-flash-lite` |
 
 > 뉴스는 네이버 클라우드 플랫폼 **NAVER API HUB** 의 `뉴스 (NAVER 검색)` API 를 사용합니다.
 > 호출 주소: `https://naverapihub.apigw.ntruss.com/search/v1/news` (`.json` 확장자 없음)
@@ -46,11 +47,14 @@ copy .env.example .env
 >
 > | 제공자 | `LLM_BASE_URL` | `LLM_MODEL` | 비용 |
 > |---|---|---|---|
-> | Gemini (권장) | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-3.1-flash-lite` | 무료 티어 |
+> | Gemini (권장) | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-flash-lite-latest` | 무료 티어 |
 > | DeepSeek | `https://api.deepseek.com` | `deepseek-flash` | 유료(1회 약 4~8원) |
 > | Ollama (로컬) | `http://localhost:11434/v1` | `gpt-oss:20b` | 무료(모델 다운로드 필요) |
 >
 > `thinking` 파라미터는 DeepSeek 전용이라 DeepSeek 일 때만 전송합니다.
+>
+> 과부하(503)·한도초과(429)는 자동으로 두 번 다시 시도하고, 그래도 안 되면 `LLM_FALLBACK_MODELS` 의
+> 모델로 넘어갑니다. (제공이 끝난 404 모델도 다음 후보로 넘어감) 모두 실패하면 화면에 안내만 하고 앱은 죽지 않습니다.
 
 값이 비어 있으면 앱은 죽지 않고, 무엇을 채워야 하는지 화면에 안내합니다.
 

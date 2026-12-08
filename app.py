@@ -18,7 +18,7 @@ REQUIRED_ENV = [
     ("NAVER_API_KEY", "NAVER API HUB Client Secret (X-NCP-APIGW-API-KEY)"),
     ("LLM_API_KEY", "LLM API 키 (Gemini 무료 티어: aistudio.google.com/apikey)"),
     ("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai (Gemini)"),
-    ("LLM_MODEL", "gemini-3.1-flash-lite (또는 deepseek-flash)"),
+    ("LLM_MODEL", "gemini-flash-lite-latest (또는 deepseek-flash)"),
 ]
 
 st.set_page_config(page_title="Lunch Brief", page_icon="🍱", layout="centered")
