@@ -9,7 +9,13 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from llm import LLMError, pick_stories
-from naver_news import NewsAPIError, collect_articles, get_window
+from naver_news import (
+    ALL_KEYWORDS,
+    KEYWORDS,
+    NewsAPIError,
+    collect_articles,
+    get_window,
+)
 from store import add_seen, clear_seen, load_seen
 
 load_dotenv()
@@ -65,10 +71,16 @@ if "notice" not in st.session_state:
     st.session_state.notice = ""
 
 # ---------------------------------------------------------------
-# 3) 사이드바: 지난번 기록 (같은 이야기가 또 나오지 않게)
+# 3) 사이드바: 관심 키워드 · 지난번 기록 (같은 이야기가 또 나오지 않게)
 # ---------------------------------------------------------------
 with st.sidebar:
     st.subheader("설정")
+    picked_keywords = st.multiselect(
+        "관심 키워드",
+        ALL_KEYWORDS,
+        default=KEYWORDS,
+        help="이 검색어들로 기사를 모읍니다. 1개 이상 골라 주세요.",
+    )
     avoid_seen = st.toggle(
         "지난번과 겹치지 않게",
         value=True,
@@ -89,13 +101,18 @@ with st.sidebar:
 # ---------------------------------------------------------------
 # 4) 버튼: 기사 모으기 -> LLM 정리
 # ---------------------------------------------------------------
-if st.button("오늘의 브리프 가져오기", type="primary"):
+if not picked_keywords:
+    st.info("관심 키워드를 1개 이상 골라 주세요. (왼쪽 사이드바)")
+
+if st.button(
+    "오늘의 브리프 가져오기", type="primary", disabled=not picked_keywords
+):
     st.session_state.stories = []
     st.session_state.notice = ""
 
     try:
         with st.spinner("네이버 뉴스에서 기사를 모으는 중..."):
-            articles = collect_articles()
+            articles = collect_articles(keywords=picked_keywords)
         st.session_state.collected_count = len(articles)
 
         if not articles:

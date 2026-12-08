@@ -16,8 +16,20 @@ load_dotenv()
 
 NAVER_NEWS_URL = "https://naverapihub.apigw.ntruss.com/search/v1/news"
 
-# 검색어: 여러 개를 돌면서 기사를 모은다.
+# 기본 검색어: 여러 개를 돌면서 기사를 모은다.
 KEYWORDS = ["금융", "인터넷은행", "핀테크", "금리"]
+
+# 사이드바에서 고를 수 있는 검색어 전체 목록 (기본 검색어 + 자주 찾는 주제)
+ALL_KEYWORDS = KEYWORDS + [
+    "저축은행",
+    "보험",
+    "신용카드",
+    "환율",
+    "청약",
+    "주택담보대출",
+    "간편결제",
+    "가상자산",
+]
 
 DISPLAY = 100        # 네이버 API 한 번에 받을 수 있는 최대 건수
 MAX_PAGES = 2        # 검색어당 최대 2페이지(=200건)까지만 본다
@@ -25,7 +37,7 @@ REQUEST_TIMEOUT = 10  # 초
 
 KST = timezone(timedelta(hours=9))
 WINDOW_START_HOUR = 9    # 어제 09:00 부터
-WINDOW_END_HOUR = 11     # 오늘 11:00 까지
+WINDOW_END_HOUR = 11     # 오늘 11:00 까지 (그 뒤에 실행하면 실행 시각까지)
 
 
 class NewsAPIError(Exception):
@@ -55,9 +67,16 @@ def _clean(text: str) -> str:
 
 
 def get_window(now: datetime | None = None) -> tuple[datetime, datetime]:
-    """기사를 남길 발행 시각 구간: 어제 09:00 ~ 오늘 11:00 (한국 시간)."""
+    """기사를 남길 발행 시각 구간: 어제 09:00 ~ (오늘 11:00 또는 실행 시각).
+
+    점심에 보는 브리프라 구간 끝은 오늘 11:00 이다. 다만 11:00 이 지난 뒤에 실행하면
+    '지금'까지로 늘린다. 이렇게 하지 않으면 오후에는 최신 기사가 모두 구간 밖이라
+    (기사가 많은 검색어일수록) 모아지는 기사가 0건이 된다.
+    """
     now = now or datetime.now(KST)
     end = now.replace(hour=WINDOW_END_HOUR, minute=0, second=0, microsecond=0)
+    if now > end:
+        end = now.replace(microsecond=0)
     start = (now - timedelta(days=1)).replace(
         hour=WINDOW_START_HOUR, minute=0, second=0, microsecond=0
     )
@@ -128,17 +147,27 @@ def _search_page(
         raise NewsAPIError("네이버 뉴스 API 응답을 읽지 못했습니다.") from exc
 
 
-def collect_articles(now: datetime | None = None) -> list[dict[str, Any]]:
+def collect_articles(
+    keywords: list[str] | None = None, now: datetime | None = None
+) -> list[dict[str, Any]]:
     """검색어 여러 개로 기사를 모아 중복을 없애고, 발행 시각이 구간 안인 것만 돌려준다.
 
+    keywords 를 주지 않으면 기본 검색어(KEYWORDS)를 쓴다. 빈 목록이면 안내 오류를 낸다.
     돌려주는 각 기사는 id / title / description / url / published / keyword 를 갖는다.
     """
+    search_terms = KEYWORDS if keywords is None else keywords
+    search_terms = [str(keyword).strip() for keyword in search_terms if str(keyword).strip()]
+    if not search_terms:
+        raise NewsAPIError(
+            "검색어가 하나도 없습니다. 화면 왼쪽 사이드바에서 관심 키워드를 1개 이상 골라 주세요."
+        )
+
     client_id, client_secret = _credentials()
     window_start, window_end = get_window(now)
 
     collected: dict[str, dict[str, Any]] = {}
 
-    for keyword in KEYWORDS:
+    for keyword in search_terms:
         for page in range(1, MAX_PAGES + 1):
             items = _search_page(keyword, page, client_id, client_secret)
             if not items:
@@ -152,7 +181,7 @@ def collect_articles(now: datetime | None = None) -> list[dict[str, Any]]:
                 if oldest_on_page is None or published < oldest_on_page:
                     oldest_on_page = published
 
-                # 발행 시각 구간(어제 09:00 ~ 오늘 11:00) 밖이면 버린다.
+                # 발행 시각 구간(어제 09:00 ~ 오늘 11:00 또는 지금) 밖이면 버린다.
                 if not (window_start <= published <= window_end):
                     continue
 
