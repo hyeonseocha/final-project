@@ -20,9 +20,14 @@ from store import (
     add_feedback,
     add_seen,
     clear_feedback,
+    clear_log,
     clear_seen,
     load_feedback,
+    load_log,
     load_seen,
+    log_quiz,
+    log_run,
+    summary,
 )
 
 load_dotenv()
@@ -118,6 +123,12 @@ with st.sidebar:
             clear_feedback()
             st.rerun()
 
+    # 학습 기록(브리프를 만든 날 · 퀴즈 정답)은 data/log.csv 에 쌓인다.
+    if load_log():
+        if st.button("학습 기록 지우기"):
+            clear_log()
+            st.rerun()
+
 # ---------------------------------------------------------------
 # 4) 버튼: 기사 모으기 -> LLM 정리
 # ---------------------------------------------------------------
@@ -129,6 +140,9 @@ if st.button(
 ):
     st.session_state.stories = []
     st.session_state.notice = ""
+    # 새 브리프를 만들 때 지난 브리프의 퀴즈 채점 결과는 지운다.
+    for key in [key for key in st.session_state.keys() if str(key).startswith("quiz_")]:
+        del st.session_state[key]
 
     try:
         with st.spinner("네이버 뉴스에서 기사를 모으는 중..."):
@@ -153,9 +167,12 @@ if st.button(
                 st.session_state.notice = (
                     "조건에 맞는 좋은 이야기를 찾지 못했습니다. 잠시 뒤에 다시 시도해 주세요."
                 )
-            elif avoid_seen:
-                # 다음 브리프에서 같은 사건을 다시 고르지 않도록 제목을 기억해 둔다.
-                add_seen([story["title"] for story in st.session_state.stories])
+            else:
+                # 학습 기록(연속일수 계산)을 남긴다. 실패해도 화면에는 영향이 없다.
+                log_run(articles=len(articles), cards=len(st.session_state.stories))
+                if avoid_seen:
+                    # 다음 브리프에서 같은 사건을 다시 고르지 않도록 제목을 기억해 둔다.
+                    add_seen([story["title"] for story in st.session_state.stories])
 
     except (NewsAPIError, LLMError) as exc:
         st.session_state.notice = str(exc)
@@ -213,7 +230,46 @@ if stories:
                 )
                 st.rerun()
 
+            # 용어 퀴즈: 접어 둔 채로 보여 주고, 펼쳐서 풀면 바로 채점한다.
+            quiz = story.get("quiz")
+            if quiz:
+                answered_key = f"quiz_result_{index}"
+                answered = st.session_state.get(answered_key)
+                with st.expander("📝 이 용어, 기억나요? (3지선다 퀴즈)"):
+                    st.markdown(f"**Q.** {quiz['question']}")
+                    choice = st.radio(
+                        "정답을 골라 보세요.",
+                        quiz["options"],
+                        index=None,
+                        key=f"quiz_choice_{index}",
+                        disabled=answered is not None,
+                    )
+                    if answered is None and st.button(
+                        "정답 확인", key=f"quiz_check_{index}", disabled=choice is None
+                    ):
+                        correct = choice in quiz["options"] and (
+                            quiz["options"].index(choice) == quiz["answer_index"]
+                        )
+                        st.session_state[answered_key] = correct
+                        log_quiz(correct, story["title"])  # 정답률에 반영된다
+                        st.rerun()  # 채점 결과와 함께 보기(선택지도 잠근다)
+                    if answered is not None:
+                        right = quiz["options"][quiz["answer_index"]]
+                        if answered:
+                            st.success(f"정답! 정답은 **{right}** 입니다.")
+                        else:
+                            st.error(f"아쉬워요. 정답은 **{right}** 입니다.")
+                        if story["term"]:
+                            st.caption(f"해설 · {story['term']}")
+
+    learned = summary()
+    if learned["quiz_total"]:
+        st.caption(
+            f"연속 {learned['days']}일째 · 용어 정답률 {learned['accuracy']}%"
+            f" ({learned['quiz_correct']}/{learned['quiz_total']})"
+        )
+
     st.caption(
-        "👍/👎 는 다음 브리프부터 반영됩니다. "
+        "👍/👎 는 다음 브리프부터 반영됩니다. 퀴즈 정답은 기록되어 연속일수·정답률로 쌓입니다. "
         "이 브리프는 기사 제목과 짧은 요약만으로 만들었습니다. 기사 전문은 사용하지 않습니다."
     )
