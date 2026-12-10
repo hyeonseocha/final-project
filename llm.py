@@ -29,10 +29,11 @@ from prompts import build_prompt
 load_dotenv()
 
 REQUEST_TIMEOUT = 90   # 초 (요약 생성은 조금 걸릴 수 있다)
-MAX_TOKENS = 2000
+MAX_TOKENS = 3000      # 카드 5장 + 퀴즈 5개까지 담으려면 2000 으로는 잘릴 수 있다
 TEMPERATURE = 0.3
-MAX_ARTICLES = 60      # 프롬프트가 너무 커지지 않도록 최근 기사만 보낸다
+MAX_ARTICLES = 40      # 프롬프트가 너무 커지지 않도록 최근 기사만 보낸다
 MAX_LINKS = 3          # 카드 하나에 붙일 원문 링크 최대 개수 (프롬프트 지시를 못 지킬 때 대비)
+MAX_QUIZ_OPTIONS = 3   # 용어 퀴즈 보기 개수 (3지선다)
 MAX_RETRIES = 2        # 429/503(일시적 과부하)일 때 자동으로 다시 시도하는 횟수
 RETRY_DELAYS = (2, 5)  # 재시도 전 대기 시간(초)
 RETRY_STATUS = (429, 503)
@@ -195,6 +196,41 @@ def _loads_json(content: str) -> dict[str, Any]:
     return parsed
 
 
+def _clean_quiz(raw: Any) -> dict[str, Any] | None:
+    """LLM 이 만든 quiz 를 화면에서 쓸 수 있는 형태로 검증한다.
+
+    보기가 정확히 3개이고, 서로 다른 값이며, 정답 위치가 0~2 일 때만 통과시킨다.
+    하나라도 어긋나면 None 을 돌려주고 카드는 그대로 보여 준다('없어도 동작' 원칙).
+    """
+    if not isinstance(raw, dict):
+        return None
+
+    question = str(raw.get("question") or "").strip()
+    options = raw.get("options")
+    if not question or not isinstance(options, list):
+        return None
+
+    cleaned = [str(option).strip() for option in options]
+    if len(cleaned) != MAX_QUIZ_OPTIONS:
+        return None
+    if any(not option for option in cleaned) or len(set(cleaned)) != MAX_QUIZ_OPTIONS:
+        return None
+
+    raw_index = raw.get("answer_index")
+    # 모델이 "1" 같은 문자열을 보내는 경우가 흔해 받아 준다.
+    # True/False 는 int 로 바뀌므로, 1.5 같은 실수도 정답 위치가 될 수 없으므로 거른다.
+    if isinstance(raw_index, str) and raw_index.strip().isdigit():
+        answer_index = int(raw_index.strip())
+    elif isinstance(raw_index, int) and not isinstance(raw_index, bool):
+        answer_index = raw_index
+    else:
+        return None
+    if not 0 <= answer_index < MAX_QUIZ_OPTIONS:
+        return None
+
+    return {"question": question, "options": cleaned, "answer_index": answer_index}
+
+
 def pick_stories(
     articles: list[dict],
     seen_titles: list[str] | None = None,
@@ -205,6 +241,7 @@ def pick_stories(
 
     seen_titles 는 지난번 브리프에서 다룬 이야기 제목으로, 같은 사건이 다시 뽑히지 않게 한다.
     disliked / liked 는 카드의 👎 / 👍 표시로, 피할 주제와 우선할 주제를 프롬프트에 넣는다.
+    각 이야기의 quiz 는 검증을 통과한 경우에만 dict 로, 아니면 None 으로 담긴다.
     """
     if not articles:
         return []
@@ -256,6 +293,7 @@ def pick_stories(
                 "summary": str(story.get("summary") or "").strip(),
                 "term": str(story.get("term") or "").strip(),
                 "why": str(story.get("why") or "").strip(),
+                "quiz": _clean_quiz(story.get("quiz")),
                 "links": links,
             }
         )
