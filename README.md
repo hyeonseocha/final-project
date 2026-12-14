@@ -19,6 +19,9 @@
 기록은 `data/` 폴더에만 저장되고 커밋되지 않습니다.
 
 > 기획 의도(차별점)와 앞으로의 개발 계획(1~5단계, 7일 일정)은 **[PLAN.md](PLAN.md)** 에 정리되어 있습니다.
+>
+> 발표 자료(2분 · 데모 시연 포함): 대본·타임라인 **[docs/PRESENTATION.md](docs/PRESENTATION.md)** ·
+> 슬라이드 **[docs/presentation.html](docs/presentation.html)** (더블클릭 → `←` `→` 이동, `F` 전체화면, `P` 인쇄로 PDF)
 
 ## 준비물
 
