@@ -12,41 +12,54 @@
          font-family:"Malgun Gothic","Apple SD Gothic Neo","Segoe UI",system-ui,sans-serif; }
   .deck { position:relative; height:100vh; }
   .slide { position:absolute; inset:0; display:none; flex-direction:column; justify-content:center;
-           padding:5vh 6vw; background:#fff; overflow:hidden; }
+           padding:4.5vh 5.5vw; background:#fff; overflow:hidden; }
   .slide.active { display:flex; }
-  h1 { font-size:clamp(26px,3.6vw,54px); line-height:1.18; margin:0 0 .35em; letter-spacing:-.01em; }
-  h2 { font-size:clamp(22px,2.6vw,38px); margin:0 0 .7em; }
+  h1 { font-size:clamp(24px,3.2vw,48px); line-height:1.2; margin:0 0 .4em; letter-spacing:-.01em; }
+  h2 { font-size:clamp(22px,2.6vw,40px); margin:0 0 .7em; letter-spacing:-.01em; }
   h2 em { color:var(--accent); font-style:normal; }
-  p, li, td, th { font-size:clamp(14px,1.45vw,22px); line-height:1.55; }
+  p, li, td, th { font-size:clamp(15px,1.5vw,23px); line-height:1.5; }
   .lead { color:var(--muted); }
   .accent { color:var(--accent); }
   ul { margin:0; padding-left:1.1em; }
-  li { margin:.4em 0; }
-  .tag { display:inline-block; align-self:flex-start; background:var(--soft); color:var(--accent); border-radius:999px;
-         padding:.18em .8em; font-size:clamp(12px,1.05vw,16px); font-weight:700; margin-bottom:.9em; }
-  .cols { display:flex; gap:3.2vw; align-items:flex-start; }
-  .cols > div { flex:1; }
-  .card { border:1px solid var(--line); border-radius:14px; padding:1.1em 1.3em; background:#fff; }
-  .card .k { font-size:clamp(24px,2.7vw,40px); font-weight:800; color:var(--accent); line-height:1.1; }
-  .card .v { color:var(--muted); font-size:clamp(13px,1.2vw,18px); margin-top:.25em; }
-  .three { display:flex; gap:1.4vw; margin:.4em 0 1.1em; }
+  li { margin:.35em 0; }
+  b, strong { font-weight:700; }
+  .tag { display:inline-block; align-self:flex-start; background:var(--soft); color:var(--accent);
+         border-radius:999px; padding:.18em .8em; font-size:clamp(12px,1.05vw,16px);
+         font-weight:700; margin-bottom:.9em; }
+  .card { border:1px solid var(--line); border-radius:14px; padding:.9em 1.1em; background:#fff; }
+  .card h3 { margin:0 0 .35em; font-size:clamp(16px,1.7vw,25px); }
+  .card h3 span { color:var(--accent); margin-right:.35em; }
+  .card p { margin:0; color:var(--muted); font-size:clamp(13px,1.3vw,19px); }
+  .three { display:flex; gap:1.2vw; margin:.2em 0 0; }
   .three .card { flex:1; }
-  .shots { display:flex; gap:1.4vw; }
+  .cover { align-items:flex-start; background:linear-gradient(135deg,#fff 0%,#fff 50%,#fdf1f3 100%); }
+  .cover .logo { font-size:clamp(30px,4.2vw,64px); font-weight:800; letter-spacing:-.02em; margin-bottom:.15em; }
+  .cover .logo span { color:var(--accent); }
+  .closing { font-size:clamp(20px,2.2vw,32px); font-weight:700; line-height:1.45; }
+  .note { color:var(--muted); font-size:clamp(13px,1.22vw,18px); margin-top:.9em; }
+  .split { display:flex; gap:2.4vw; align-items:flex-start; }
+  .fix { flex:1.6; }
+  .stats { flex:1; display:flex; flex-direction:column; gap:.7em; }
+  table { border-collapse:collapse; width:100%; }
+  table.mini th, table.mini td { font-size:clamp(12px,1.32vw,19px); padding:.34em .5em;
+    border-bottom:1px solid var(--line); vertical-align:top; line-height:1.35; }
+  table.mini th { background:#fbfbfc; color:var(--muted); text-align:left; white-space:nowrap; }
+  table.mini td:first-child, table.mini td:nth-child(2) { white-space:nowrap; }
+  .grp { color:var(--accent); font-weight:700; font-size:clamp(12px,1.1vw,16px); margin:.5em 0 .2em; }
+  .stat .k { font-size:clamp(20px,2.1vw,32px); font-weight:800; color:var(--accent); line-height:1.1; }
+  .stat .v { color:var(--muted); font-size:clamp(12px,1.2vw,18px); margin-top:.25em; }
+  .shots { display:flex; gap:1.2vw; align-items:flex-start; }
   .shots figure { margin:0; flex:1; }
   .shots img { width:100%; border:1px solid var(--line); border-radius:12px;
                box-shadow:0 8px 24px rgba(18,33,43,.10); display:block; }
-  .shots figcaption { color:var(--muted); font-size:clamp(11px,1.05vw,15px); margin-top:.45em; }
-  .cover { align-items:flex-start; background:linear-gradient(135deg,#fff 0%,#fff 52%,#fdf1f3 100%); }
-  .cover .logo { font-size:clamp(34px,4.6vw,70px); font-weight:800; letter-spacing:-.02em; margin-bottom:.1em; }
-  .cover .logo span { color:var(--accent); }
-  .closing { font-size:clamp(20px,2.3vw,34px); font-weight:700; line-height:1.45; }
-  .note { color:var(--muted); font-size:clamp(12px,1.15vw,17px); margin-top:.9em; }
-  .footer { position:fixed; left:0; right:0; bottom:0; height:40px; display:flex; align-items:center;
-            justify-content:space-between; padding:0 1.2em; font-size:13px; color:var(--muted);
-            background:linear-gradient(to top,rgba(246,247,249,.96),rgba(246,247,249,0)); pointer-events:none; }
+  .shots figcaption { color:var(--muted); font-size:clamp(11px,1.02vw,15px); margin-top:.4em; }
+  .footer { position:fixed; left:0; right:0; bottom:0; height:38px; display:flex; align-items:center;
+            justify-content:space-between; padding:0 1.2em; font-size:12.5px; color:var(--muted);
+            background:linear-gradient(to top,rgba(246,247,249,.96),rgba(246,247,249,0));
+            pointer-events:none; }
   .bar { position:fixed; left:0; bottom:0; height:3px; background:var(--accent); transition:width .2s ease; }
-  .nav { position:fixed; right:1.1em; bottom:3em; display:flex; gap:.45em; }
-  .nav button { width:36px; height:36px; border-radius:50%; border:1px solid var(--line);
+  .nav { position:fixed; right:1.1em; bottom:2.9em; display:flex; gap:.45em; }
+  .nav button { width:34px; height:34px; border-radius:50%; border:1px solid var(--line);
                 background:#fff; color:var(--ink); font-size:15px; cursor:pointer; }
   .nav button:hover { border-color:var(--accent); color:var(--accent); }
   @media print {
@@ -64,85 +77,85 @@
   <section class="slide cover active">
     <div class="tag">점심 10분 · 금융 학습</div>
     <div class="logo">🍱 Lunch <span>Brief</span></div>
-    <h1>점심 10분에 오늘의 돈 이야기 5개와 용어 퀴즈 5개<br>
-        — 읽는 뉴스가 아니라 <span class="accent">쌓이는 금융 어휘</span></h1>
-    <p class="lead">Streamlit · 네이버 뉴스 검색 API · Gemini
-      <span style="opacity:.6">| 2026-12-10</span></p>
+    <h1>요약에서 끝나지 않습니다 —
+      <span class="accent">읽고, 퀴즈로 확인하고, 숫자로 쌓입니다</span></h1>
+    <p class="lead">점심 10분에 오늘의 돈 이야기 5개 + 용어 퀴즈 5개<br>
+      Streamlit · 네이버 뉴스 검색 API · Gemini
+      <span style="opacity:.6">| 2026-12-14</span></p>
   </section>
 
-  <!-- S2 문제 -> 해결 -->
+  <!-- S2 문제 + 장치 3개 -->
   <section class="slide">
-    <h2>금융 뉴스는 <em>어렵고, 읽어도 남지 않습니다</em></h2>
-    <div class="cols">
-      <div>
-        <p class="accent" style="font-weight:700;margin-top:0">지금까지</p>
-        <ul>
-          <li>길고 어렵고, 주가 속보가 섞여 있다</li>
-          <li>읽고 나면 <b>아무것도 축적되지 않는다</b></li>
-          <li>어제 본 이야기가 오늘 또 나온다</li>
-          <li>→ 그래서 <b>3일째에 앱을 닫는다</b></li>
-        </ul>
+    <h2>요약만 하면, <em>다른 앱과 차이가 없습니다</em></h2>
+    <p class="lead" style="margin-top:0">읽고 나면 남는 게 없고, 어제 본 이야기가 오늘 또 나옵니다. → 그래서 <b>동기를 만드는 장치</b>를 붙였습니다.</p>
+    <div class="three">
+      <div class="card">
+        <h3><span>①</span>열 이유</h3>
+        <p>내 관심 키워드만(12개 중 선택) · 어제 다룬 이야기 제외 · 👎 주제 회피 →
+          <b>"내가 볼 것만 온다"</b></p>
       </div>
-      <div>
-        <p class="accent" style="font-weight:700;margin-top:0">Lunch Brief</p>
-        <ul>
-          <li>버튼 <b>1번</b> → 점심에 읽는 카드 <b>4~5장</b></li>
-          <li>카드마다 <b>용어 · "왜 내 지갑" · 3지선다 퀴즈</b></li>
-          <li>본 이야기 제외 · 👎 주제 회피</li>
-          <li>→ <b>정답률·연속일수가 쌓인다</b></li>
-        </ul>
+      <div class="card">
+        <h3><span>②</span>확인할 이유</h3>
+        <p>카드마다 <b>3지선다 용어 퀴즈</b> + 해설 · 읽은 직후 바로 채점 →
+          <b>"방금 읽은 게 남았는지 확인"</b></p>
+      </div>
+      <div class="card">
+        <h3><span>③</span>다시 올 이유</h3>
+        <p><b>용어 정답률 · 연속일수</b>가 화면에 쌓임 →
+          <b>"숫자가 끊기기 싫어서 다시 열게 된다"</b></p>
       </div>
     </div>
     <p class="note">기사 전문은 쓰지 않습니다 — 제목과 짧은 요약만 LLM 에 전달, 원문 링크 최대 3개.</p>
   </section>
 
-  <!-- S3 숫자 + 써보고 고친 것 -->
+  <!-- S3 써보고 고친 것 + 숫자 -->
   <section class="slide">
-    <h2>실제 실행 기록 — 그리고 <em>써보고 고친 것</em></h2>
-    <div class="three">
-      <div class="card"><div class="k">683건 → 4장</div>
-        <div class="v">수집 <b>6초</b> · 카드 선정 <b>9.8초</b></div></div>
-      <div class="card"><div class="k">퀴즈 5/5</div>
-        <div class="v">카드 5장 → 3지선다 <b>5문제 전부</b> 생성</div></div>
-      <div class="card"><div class="k">1일 · 100%</div>
-        <div class="v">연속일수 · 용어 정답률(화면 하단 자동 표시)</div></div>
-    </div>
-    <div class="cols">
-      <div>
-        <ul>
-          <li><b>링크가 6개씩</b> 붙던 문제 → 상한 3개</li>
-          <li><b>오후엔 카드 0장</b> → 시간창 끝을 '지금'까지</li>
-        </ul>
+    <h2>직접 쓰면서 고친 기록 — <em>1차 6개 · 2차 2개</em></h2>
+    <div class="split">
+      <div class="fix">
+        <table class="mini">
+          <tr><th>#</th><th>쓰다가 발견한 불편</th><th>고친 것</th></tr>
+          <tr><td>1</td><td>기사가 아예 안 옴</td><td>네이버 키 오독(401) → <b>.env 정정</b></td></tr>
+          <tr><td>2</td><td>LLM 호출 400</td><td><b>DeepSeek 전용 파라미터</b> 분리 전송</td></tr>
+          <tr><td>3</td><td>링크가 6개씩 붙음</td><td><b>최대 3개</b> 상한 + 지시 강화</td></tr>
+          <tr><td>4</td><td>어떤 날은 카드가 없음</td><td>재시도 + <b>모델 폴백</b>(503)</td></tr>
+          <tr><td>5</td><td>두 번째 실행 실패</td><td>JSON 아닌 응답 → <b>1회 재요청</b></td></tr>
+          <tr><td>6</td><td><b>오후엔 항상 카드 0장</b></td><td>시간창 끝을 <b>'지금'까지</b> 연장</td></tr>
+          <tr><td>7</td><td>퀴즈가 "~아닌 것은"·숫자 암기</td><td><b>긍정형·용어 뜻 우선</b> 규칙 → 0건</td></tr>
+          <tr><td>8</td><td>카드를 펼쳤는지 알 수 없음</td><td>지표를 <b>퀴즈 제출 수</b>로 변경</td></tr>
+        </table>
       </div>
-      <div>
-        <ul>
-          <li><b>모델 503</b> 으로 카드 안 나옴 → 재시도 + 폴백</li>
-          <li><b>JSON 아닌 응답</b> → 1회 재요청 후 방어</li>
-        </ul>
+      <div class="stats">
+        <div class="card stat"><div class="k">683건 → 4장</div>
+          <div class="v">실제 수집 6초 · 카드 선정 9.8초</div></div>
+        <div class="card stat"><div class="k">퀴즈 5 / 5</div>
+          <div class="v">카드 5장 → 3지선다 5문제 전부 생성</div></div>
+        <div class="card stat"><div class="k">1일 · 100%</div>
+          <div class="v">연속일수 · 용어 정답률 (하단 자동 표시)</div></div>
       </div>
     </div>
-    <p class="note">모두 "직접 쓰다가" 발견한 버그 — 커밋 전 <code>py_compile</code> + Streamlit <code>AppTest</code> 로 자동 확인합니다.</p>
+    <p class="note">1차 = 첫 버전을 쓰면서 · 2차 = 퀴즈(D4·D5)를 쓰면서 발견 → <b>커밋 전</b> <code>py_compile</code> + Streamlit <code>AppTest</code> 로 자동 확인</p>
   </section>
 
   <!-- S4 마무리 -->
   <section class="slide cover">
     <h2 style="margin-bottom:.4em">요약은 3일이면 지루해집니다.</h2>
     <p class="closing">어휘가 쌓이면 <span class="accent">매일 열 이유</span>가 생깁니다.</p>
-    <p class="lead" style="margin-top:1.4em">다음: 친구 2명까지 확대 → 재방문율·정답률 추세 확인 ·
+    <p class="lead" style="margin-top:1.2em">다음: 친구 2명까지 확대 → 재방문율·정답률 추세 확인 ·
       틀린 용어는 다음 날 재출제</p>
   </section>
 
-  <!-- S5 부록: 앱 실패 시 백업 화면 -->
+  <!-- S5 부록: 시연 실패 대비 -->
   <section class="slide">
     <h2>부록 — <em>시연이 안 될 때</em> 이 화면으로</h2>
     <div class="shots">
       <figure>
         <img src="screenshots/02_cards.png" alt="카드와 접힌 퀴즈">
-        <figcaption>① 버튼 1번 → 기사 683건에서 카드 4장(요약·용어·왜 중요한가·원문 링크 3개)</figcaption>
+        <figcaption>① 버튼 1번 → 기사 683건에서 카드 4장(요약·용어·왜 중요한가·링크 3개)</figcaption>
       </figure>
       <figure>
-        <img src="screenshots/04_quiz_graded.png" alt="퀴즈 정답과 해설, 하단 지표">
-        <figcaption>② 퀴즈 채점 → "정답! 정답은 0.25%P" + 해설, 하단 <b>연속 1일째 · 정답률 100% (1/1)</b></figcaption>
+        <img src="screenshots/04_quiz_graded.png" alt="퀴즈 정답·해설과 하단 지표">
+        <figcaption>② 채점 → "정답! 정답은 0.25%P" + 해설, 하단 <b>연속 1일째 · 정답률 100% (1/1)</b></figcaption>
       </figure>
     </div>
   </section>
