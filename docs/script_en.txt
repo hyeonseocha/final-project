@@ -8,9 +8,7 @@ Read top to bottom. Text in [brackets] is the clock - do not say it.
 [0:00-0:10]  SLIDE 1 - TITLE
 --------------------------------------------------
 
-"Five money stories and five term quizzes in a ten-minute lunch
-break - not news you read, but financial vocabulary that piles up.
-This is Lunch Brief."
+"Hi, I’m HYEONSEO CHA, and I’m building Lunch Brief—a 10-minute daily digest that turns five money stories into five quick vocabulary quizzes to help you build financial literacy over lunch."
 
 --------------------------------------------------
 [0:10-0:30]  SLIDE 2 - THE TURN   (the most important 20 seconds)
