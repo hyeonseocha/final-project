@@ -14,6 +14,8 @@
 | `docs/presentation.html` · `.pdf` | Korean version of the same deck |
 | `docs/screenshots/` | 4 real app screens (2 of them are on the appendix slide) |
 | `tools/build_slides_en.py` | regenerates the pptx (optional tool; needs `pip install python-pptx`, not in `requirements.txt`) |
+| `docs/script_en.txt` | **the script alone**, as plain text (open in Notepad and read) |
+| `docs/script_ko.txt` | the Korean script alone, as plain text |
 
 > Note: the app UI itself is in Korean, so the appendix screenshots show the Korean interface.
 

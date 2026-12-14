@@ -1,0 +1,107 @@
+LUNCH BRIEF - 2-MINUTE PITCH (ENGLISH SCRIPT)
+==================================================
+
+Total 120 seconds. Slides 4 + appendix 1. Demo 50 seconds.
+Read top to bottom. Text in [brackets] is the clock - do not say it.
+
+--------------------------------------------------
+[0:00-0:10]  SLIDE 1 - TITLE
+--------------------------------------------------
+
+"Five money stories and five term quizzes in a ten-minute lunch
+break - not news you read, but financial vocabulary that piles up.
+This is Lunch Brief."
+
+--------------------------------------------------
+[0:10-0:30]  SLIDE 2 - THE TURN   (the most important 20 seconds)
+--------------------------------------------------
+
+"At first I also built a news summarizer.
+But a summary alone is no different from any other app -
+you read it and nothing stays.
+
+So right after the summary I make you check a term with a quiz,
+and I let accuracy and a day streak add up as numbers.
+
+A reason to open, a reason to check, a reason to come back -
+those three are the app."
+
+--------------------------------------------------
+[0:30-1:20]  DEMO - 50 SECONDS   (app is already running)
+--------------------------------------------------
+
+0-5    point at the sidebar
+       "Twelve keywords to choose from, and stories you have already
+        seen are skipped - first device: a reason to open."
+
+5-9    click  [Get today's brief]   (button: 오늘의 브리프 가져오기)
+       "This pulls real news, right now."
+
+9-18   while it loads
+       "About 680 articles in, four cards out, in under ten seconds."
+
+18-28  read card number one
+       "Three-line summary, the terms, and why it matters to my wallet -
+        plus up to three original links."
+
+28-40  open the quiz, pick one option, click  [Check answer]
+       "Reading a summary leaves nothing behind, so the app checks the
+        term from that very card - second device: a reason to check."
+
+40-47  point at the explanation and the bar at the bottom
+       "This is the point: day streak one, term accuracy one hundred
+        percent - third device: a reason to come back."
+
+47-50  step back to the slides
+       "It's not a summary app - it's an app where studying accumulates."
+
+--------------------------------------------------
+[1:20-1:50]  SLIDE 3 - WHAT USING IT FORCED ME TO FIX
+--------------------------------------------------
+
+"This is the record of what I fixed by actually using it.
+
+Round one, six things: a 401 from a misread API key, a 400 from a
+DeepSeek-only parameter, six links stuck on one card, 503s that
+produced no cards, a non-JSON reply, and a time-window bug that gave
+me zero cards every afternoon.
+
+Round two was quiz quality - I dropped the 'which of these is NOT'
+wording and number memorization, and made it meaning-first with
+positive phrasing.
+
+Today it turns 683 articles into four cards in ten seconds,
+each with a quiz."
+
+--------------------------------------------------
+[1:50-2:00]  SLIDE 4 - CLOSING
+--------------------------------------------------
+
+"A summary gets boring in three days.
+When vocabulary accumulates, you have a reason to come back every day.
+Thank you."
+
+--------------------------------------------------
+IF THE DEMO BREAKS
+--------------------------------------------------
+
+Press right-arrow to the appendix slide and say:
+
+"This is the screen from my own run - 683 articles in, four cards out,
+and the quiz graded with the accuracy bar at the bottom."
+
+Then go back to slide 3 and continue at the 1:20 mark.
+
+--------------------------------------------------
+THREE THINGS TO KEEP IN MIND
+--------------------------------------------------
+
+1. Only three messages: a summary is not a differentiator / the quiz
+   makes you check / the numbers add up. Nothing else.
+2. Do not read the table on slide 3. Say "I fixed eight things",
+   then point at the three numbers on the right.
+3. Before you start, clear the study log so accuracy begins at 0 -
+   the numbers should visibly accumulate during the demo.
+
+Numbers you may be asked about: 683 articles -> 4 cards (collect 6 s,
+select 9.8 s) / 5 cards -> 5 quizzes / 8 fixes = 6 in round 1 + 2 in round 2.

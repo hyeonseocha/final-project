@@ -25,6 +25,9 @@
 >
 > 영어판: **[docs/presentation_en.pptx](docs/presentation_en.pptx)** (PowerPoint 16:9 가로, `F5` 발표) ·
 > 대본 **[docs/PRESENTATION_en.md](docs/PRESENTATION_en.md)**
+>
+> 대본만 텍스트 파일로: **[docs/script_ko.txt](docs/script_ko.txt)** (한국어) ·
+> **[docs/script_en.txt](docs/script_en.txt)** (English)
 
 ## 준비물
 

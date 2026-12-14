@@ -14,6 +14,8 @@
 | `docs/presentation_en.pptx` | **영어판** PowerPoint · 16:9 가로(33.87 × 19.05 cm) · 글자 편집 가능, `F5` 로 발표 |
 | `docs/presentation_en.pdf` | 영어판 PDF 백업 |
 | `docs/PRESENTATION_en.md` | 영어 대본 + 데모 시나리오 |
+| `docs/script_ko.txt` | **발표 대본만** 텍스트로(메모장으로 열어 그대로 읽기 좋게) |
+| `docs/script_en.txt` | 영어 대본만 텍스트로 |
 | `docs/PRESENTATION.md` | 이 문서 = 대본 + 데모 시나리오 |
 | `docs/screenshots/` | 앱 실제 화면 4장(시연 사고 시 즉시 대체) |
 
