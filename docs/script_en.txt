@@ -38,7 +38,7 @@ those three are the app."
        "This pulls real news, right now."
 
 9-18   while it loads
-       "About 680 articles in, four cards out, in under ten seconds."
+       "About 680 articles in, three to five cards out, in under ten seconds."
 
 18-28  read card number one
        "Three-line summary, the terms, and why it matters to my wallet -
@@ -100,8 +100,10 @@ THREE THINGS TO KEEP IN MIND
    makes you check / the numbers add up. Nothing else.
 2. Do not read the table on slide 3. Say "I fixed eight things",
    then point at the three numbers on the right.
-3. Before you start, clear the study log so accuracy begins at 0 -
-   the numbers should visibly accumulate during the demo.
+3. Before you start, make sure accuracy reads 0. If the sidebar shows
+   "학습 기록 지우기" (clear study log), press it - with no log the
+   button is hidden and accuracy is already 0. The numbers should
+   visibly accumulate during the demo.
 
 Numbers you may be asked about: 683 articles -> 4 cards (collect 6 s,
 select 9.8 s) / 5 cards -> 5 quizzes / 8 fixes = 6 in round 1 + 2 in round 2.

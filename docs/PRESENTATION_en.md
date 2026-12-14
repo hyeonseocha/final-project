@@ -79,7 +79,7 @@ Start `streamlit run app.py` **before** the talk and zoom in once with `Ctrl` + 
 
 - [ ] `streamlit run app.py` → **run it once in advance** (in case the network misbehaves)
 - [ ] open `docs/presentation_en.pptx` → `F5` → walk through the 5 slides / keep `docs/presentation_en.pdf` as backup
-- [ ] sidebar **학습 기록 지우기** (clear study log) → start accuracy at 0, so the numbers visibly accumulate
+- [ ] if the sidebar shows **학습 기록 지우기** (clear study log), press it so accuracy starts at 0 (with no log the button is hidden and accuracy is already 0)
 - [ ] one timed rehearsal: **demo starts at 0:30, back to slides at 1:20**
 
 ## 8. What I deliberately did not do
