@@ -2,7 +2,8 @@
 
 > **발표 핵심 논리**: *"요약만 하면 차이가 없다. 그래서 요약을 본 뒤 바로 퀴즈로 확인하게 만들었다."*
 > → 요약은 **입구**일 뿐이고, 이 앱의 차별점은 **공부할 동기를 만드는 장치 3개**입니다.
-> 슬라이드 4장 + 부록 1장 · 데모 50초 · 기준 커밋 `5b1971a` · 숫자는 실제 실행 기록(`PLAN.md` 13장)
+> 슬라이드 4장 + 부록 1장 · 데모 50초 · 숫자는 실제 실행 기록(`PLAN.md` 13장)
+> **영어판**: `docs/presentation_en.pptx`(16:9 가로) + `docs/PRESENTATION_en.md`
 
 ## 1. 파일
 
@@ -10,6 +11,9 @@
 |---|---|
 | `docs/presentation.html` | 슬라이드 4장 + 부록(백업 화면). 더블클릭 → `→` 이동, `F` 전체화면, `P` 인쇄 |
 | `docs/presentation.pdf` | 같은 내용 PDF 백업(브라우저가 안 열릴 때) |
+| `docs/presentation_en.pptx` | **영어판** PowerPoint · 16:9 가로(33.87 × 19.05 cm) · 글자 편집 가능, `F5` 로 발표 |
+| `docs/presentation_en.pdf` | 영어판 PDF 백업 |
+| `docs/PRESENTATION_en.md` | 영어 대본 + 데모 시나리오 |
 | `docs/PRESENTATION.md` | 이 문서 = 대본 + 데모 시나리오 |
 | `docs/screenshots/` | 앱 실제 화면 4장(시연 사고 시 즉시 대체) |
 

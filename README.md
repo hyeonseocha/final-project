@@ -22,6 +22,9 @@
 >
 > 발표 자료(2분 · 데모 시연 포함): 대본·타임라인 **[docs/PRESENTATION.md](docs/PRESENTATION.md)** ·
 > 슬라이드 **[docs/presentation.html](docs/presentation.html)** (더블클릭 → `←` `→` 이동, `F` 전체화면, `P` 인쇄로 PDF)
+>
+> 영어판: **[docs/presentation_en.pptx](docs/presentation_en.pptx)** (PowerPoint 16:9 가로, `F5` 발표) ·
+> 대본 **[docs/PRESENTATION_en.md](docs/PRESENTATION_en.md)**
 
 ## 준비물
 
